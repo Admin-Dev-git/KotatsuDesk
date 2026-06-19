@@ -1,10 +1,7 @@
 import {
-  AppBar,
   Box,
   IconButton,
   InputBase,
-  Paper,
-  Toolbar,
   Typography,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -34,60 +31,61 @@ export function TopBar({
   const navigate = useNavigate();
 
   return (
-    <AppBar
-      position="sticky"
-      elevation={0}
-      color="default"
+    <Box
       sx={{
-        borderBottom: 1,
-        borderColor: 'divider',
-        bgcolor: 'background.default',
+        bgcolor: '#000000',
+        display: 'flex',
+        alignItems: 'center',
+        minHeight: { xs: 64, sm: 72 },
+        px: 2,
+        gap: 1,
+        position: 'sticky',
+        top: 0,
+        zIndex: (theme) => theme.zIndex.appBar,
       }}
     >
-      <Toolbar sx={{ gap: 1, minHeight: { xs: 64, sm: 72 } }}>
-        {showBack ? (
-          <IconButton
-            edge="start"
-            onClick={() => (onBack ? onBack() : navigate(-1))}
-            aria-label="Back"
-          >
-            <ArrowBackIcon />
-          </IconButton>
-        ) : null}
+      {showBack ? (
+        <IconButton
+          edge="start"
+          onClick={() => (onBack ? onBack() : navigate(-1))}
+          aria-label="Back"
+          sx={{ color: '#fff', mr: 1 }}
+        >
+          <ArrowBackIcon />
+        </IconButton>
+      ) : null}
 
-        {onSearchChange ? (
-          <Paper
-            component="form"
-            elevation={0}
-            sx={{
-              px: 1.5,
-              py: 0.5,
-              display: 'flex',
-              alignItems: 'center',
-              flex: 1,
-              bgcolor: 'action.hover',
-              borderRadius: 999,
-            }}
-            onSubmit={(event) => event.preventDefault()}
-          >
-            <SearchIcon sx={{ color: 'text.secondary', mr: 1 }} />
-            <InputBase
-              placeholder={searchPlaceholder}
-              value={searchValue}
-              onChange={(event) => onSearchChange(event.target.value)}
-              sx={{ flex: 1 }}
-              inputProps={{ 'aria-label': searchPlaceholder }}
-            />
-          </Paper>
-        ) : (
-          <Typography variant="h6" sx={{ flex: 1, fontWeight: 700 }}>
-            {title}
-          </Typography>
-        )}
+      {onSearchChange ? (
+        <Box
+          component="form"
+          sx={{
+            flex: 1,
+            display: 'flex',
+            alignItems: 'center',
+            bgcolor: 'rgba(255,255,255,0.08)',
+            borderRadius: 28,
+            px: 2,
+            py: 1,
+          }}
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <SearchIcon sx={{ color: 'rgba(255,255,255,0.5)', mr: 1.5 }} />
+          <InputBase
+            placeholder={searchPlaceholder}
+            value={searchValue}
+            onChange={(event) => onSearchChange(event.target.value)}
+            sx={{ flex: 1, color: '#fff' }}
+            inputProps={{ 'aria-label': searchPlaceholder }}
+          />
+        </Box>
+      ) : (
+        <Typography variant="h6" sx={{ flex: 1, fontWeight: 700, color: '#fff' }}>
+          {title}
+        </Typography>
+      )}
 
-        {actions}
-      </Toolbar>
-    </AppBar>
+      {actions}
+    </Box>
   );
 }
 
@@ -99,7 +97,7 @@ interface MainLayoutProps {
 
 export function MainLayout({ children, bottomNav, hideBottomNav = false }: MainLayoutProps) {
   return (
-    <Box sx={{ minHeight: '100dvh', bgcolor: 'background.default' }}>
+    <Box sx={{ minHeight: '100dvh', bgcolor: '#000000', color: '#fff' }}>
       {children}
       {!hideBottomNav && bottomNav ? (
         <Box
@@ -114,7 +112,7 @@ export function MainLayout({ children, bottomNav, hideBottomNav = false }: MainL
           {bottomNav}
         </Box>
       ) : null}
-      {!hideBottomNav ? <Box sx={{ height: 72 }} /> : null}
+      {!hideBottomNav ? <Box sx={{ height: 80 }} /> : null}
     </Box>
   );
 }

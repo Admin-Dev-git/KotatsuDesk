@@ -1,4 +1,4 @@
-import { Box, Chip, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { resolveImageUrl } from '@/api/storage';
 import type { Manga } from '@/types';
@@ -31,6 +31,9 @@ export function MangaGrid({ mangas, to }: MangaGridProps) {
 }
 
 function MangaCard({ manga, href }: { manga: Manga; href: string }) {
+  const hasUnread = (manga.unreadCount ?? 0) > 0;
+  const isStarted = hasUnread && manga.lastReadChapter; // Very basic check
+
   return (
     <Box
       component={Link}
@@ -39,15 +42,20 @@ function MangaCard({ manga, href }: { manga: Manga; href: string }) {
         textDecoration: 'none',
         color: 'inherit',
         display: 'block',
+        transition: 'transform 0.2s',
+        '&:hover': {
+          transform: 'scale(1.03)',
+        },
       }}
     >
       <Box
         sx={{
           position: 'relative',
-          borderRadius: 3,
+          borderRadius: '12px',
           overflow: 'hidden',
           aspectRatio: '2 / 3',
-          bgcolor: 'action.hover',
+          bgcolor: 'rgba(255,255,255,0.08)',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
         }}
       >
         <Box
@@ -62,19 +70,51 @@ function MangaCard({ manga, href }: { manga: Manga; href: string }) {
             display: 'block',
           }}
         />
-        {(manga.unreadCount ?? 0) > 0 ? (
-          <Chip
-            label={manga.unreadCount}
-            size="small"
-            color="primary"
+        
+        {/* Unread badge (Kotatsu style - top right) */}
+        {hasUnread ? (
+          <Box
             sx={{
               position: 'absolute',
-              top: 8,
-              right: 8,
-              height: 22,
-              fontSize: '0.7rem',
+              top: 6,
+              right: 6,
+              bgcolor: '#FF6D00',
+              color: '#fff',
+              borderRadius: '10px',
+              px: 0.8,
+              py: 0.2,
+              minWidth: 20,
+              textAlign: 'center',
+              boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
             }}
-          />
+          >
+            <Typography variant="caption" sx={{ fontSize: '0.65rem', fontWeight: 700, lineHeight: 1 }}>
+              {manga.unreadCount}
+            </Typography>
+          </Box>
+        ) : null}
+
+        {/* Reading progress indicator (bottom right) */}
+        {isStarted && manga.unreadCount !== undefined ? (
+           <Box 
+             sx={{ 
+               position: 'absolute', 
+               bottom: 6, 
+               right: 6, 
+               width: 24, 
+               height: 24, 
+               borderRadius: '50%', 
+               bgcolor: 'rgba(0,0,0,0.7)', 
+               display: 'flex', 
+               alignItems: 'center', 
+               justifyContent: 'center',
+               backdropFilter: 'blur(4px)',
+             }}
+           >
+             <Typography variant="caption" sx={{ color: '#fff', fontSize: '0.55rem', fontWeight: 600 }}>
+               ...
+             </Typography>
+           </Box>
         ) : null}
       </Box>
       <Typography
@@ -85,8 +125,10 @@ function MangaCard({ manga, href }: { manga: Manga; href: string }) {
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
-          fontWeight: 500,
+          fontWeight: 600,
           lineHeight: 1.3,
+          color: 'rgba(255,255,255,0.9)',
+          fontSize: '0.8rem',
         }}
       >
         {manga.title}
