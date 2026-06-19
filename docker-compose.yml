@@ -1,0 +1,47 @@
+services:
+  suwayomi:
+    image: ghcr.io/suwayomi/suwayomi-server:stable
+    container_name: kotatsu-desk-server
+    env_file:
+      - .env
+    environment:
+      AUTH_MODE: ${AUTH_MODE:-ui_login}
+      AUTH_USERNAME: ${AUTH_USERNAME}
+      AUTH_PASSWORD: ${AUTH_PASSWORD}
+      WEB_UI_FLAVOR: Custom
+      WEB_UI_ENABLED: "true"
+      JWT_TOKEN_EXPIRY: ${JWT_TOKEN_EXPIRY:-24h}
+      JWT_REFRESH_EXPIRY: ${JWT_REFRESH_EXPIRY:-60d}
+      EXTENSION_REPOS: ${EXTENSION_REPOS:-[]}
+      FLARESOLVERR_ENABLED: ${FLARESOLVERR_ENABLED:-false}
+      FLARESOLVERR_URL: ${FLARESOLVERR_URL:-http://flaresolverr:8191}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./data/server:/home/suwayomi/.local/share/Tachidesk
+      - ./data/webUI:/home/suwayomi/.local/share/Tachidesk/webUI
+    ports:
+      - "${BIND_PORT:-4567}:4567"
+    restart: unless-stopped
+    depends_on:
+      - flaresolverr
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: kotatsu-desk-flaresolverr
+    environment:
+      LOG_LEVEL: info
+      TZ: ${TZ:-UTC}
+    restart: unless-stopped
+
+  # Optional: put nginx in front for HTTPS on your VPS
+  # nginx:
+  #   image: nginx:alpine
+  #   ports:
+  #     - "443:443"
+  #     - "80:80"
+  #   volumes:
+  #     - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+  #     - ./nginx/certs:/etc/nginx/certs:ro
+  #   depends_on:
+  #     - suwayomi
+  #   restart: unless-stopped
